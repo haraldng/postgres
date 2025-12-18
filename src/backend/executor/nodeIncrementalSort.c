@@ -505,6 +505,7 @@ ExecIncrementalSort(PlanState *pstate)
 	TupleDesc	tupDesc;
 	int64		nTuples = 0;
 	int64		minGroupSize;
+	int64		maxFullsortSize;
 
 	CHECK_FOR_INTERRUPTS();
 
@@ -644,9 +645,24 @@ ExecIncrementalSort(PlanState *pstate)
 				tuplesort_set_bound(fullsort_state, currentBound);
 
 			minGroupSize = Min(DEFAULT_MIN_GROUP_SIZE, currentBound);
+
+			/*
+			 * For bounded sorts, adaptively reduce the maximum fullsort batch
+			 * size based on remaining bound capacity. This optimization reduces
+			 * peak memory usage for LIMIT queries by switching to prefix sort
+			 * mode earlier when we're close to satisfying the bound.
+			 *
+			 * For example, with LIMIT 10, we cap maxFullsortSize at 10 rather
+			 * than the default 64, reducing unnecessary tuple accumulation.
+			 */
+			maxFullsortSize = Max(minGroupSize,
+								  Min(DEFAULT_MAX_FULL_SORT_GROUP_SIZE, currentBound));
 		}
 		else
+		{
 			minGroupSize = DEFAULT_MIN_GROUP_SIZE;
+			maxFullsortSize = DEFAULT_MAX_FULL_SORT_GROUP_SIZE;
+		}
 
 		/*
 		 * Because we have to read the next tuple to find out that we've
@@ -787,12 +803,15 @@ ExecIncrementalSort(PlanState *pstate)
 			/*
 			 * Unless we've already transitioned modes to reading from the
 			 * full sort state, then we assume that having read at least
-			 * DEFAULT_MAX_FULL_SORT_GROUP_SIZE tuples means it's likely we're
-			 * processing a large group of tuples all having equal prefix keys
-			 * (but haven't yet found the final tuple in that prefix key
-			 * group), so we need to transition into presorted prefix mode.
+			 * maxFullsortSize tuples means it's likely we're processing a
+			 * large group of tuples all having equal prefix keys (but haven't
+			 * yet found the final tuple in that prefix key group), so we need
+			 * to transition into presorted prefix mode.
+			 *
+			 * For bounded sorts, maxFullsortSize is adaptively reduced based
+			 * on remaining bound capacity to minimize peak memory usage.
 			 */
-			if (nTuples > DEFAULT_MAX_FULL_SORT_GROUP_SIZE &&
+			if (nTuples > maxFullsortSize &&
 				node->execution_status != INCSORT_READFULLSORT)
 			{
 				/*

@@ -286,6 +286,27 @@ ST_SWAPN(ST_POINTER_TYPE * a, ST_POINTER_TYPE * b, size_t n)
 }
 
 /*
+ * Reverse an array in place.  Used when we detect reverse-sorted input,
+ * allowing O(n) handling instead of O(n log n) sorting.
+ */
+static inline void
+ST_MAKE_NAME(ST_SORT, reverse)(ST_POINTER_TYPE * a, size_t n
+							   ST_SORT_PROTO_ELEMENT_SIZE)
+{
+	ST_POINTER_TYPE *lo = a;
+	ST_POINTER_TYPE *hi = a + (n - 1) * ST_POINTER_STEP;
+
+	while (lo < hi)
+	{
+		DO_SWAP(lo, hi);
+		lo += ST_POINTER_STEP;
+		hi -= ST_POINTER_STEP;
+	}
+}
+
+#define DO_REVERSE(a_, n_) ST_MAKE_NAME(ST_SORT, reverse)((a_), (n_) ST_SORT_INVOKE_ELEMENT_SIZE)
+
+/*
  * Sort an array.
  */
 ST_SCOPE void
@@ -331,6 +352,29 @@ loop:
 	}
 	if (presorted)
 		return;
+
+	/*
+	 * Check for reverse-sorted input.  If the array is in strictly descending
+	 * order, we can reverse it in O(n) instead of sorting in O(n log n).
+	 * This is a common pattern when doing ORDER BY col DESC on an ASC index,
+	 * or vice versa.
+	 */
+	presorted = 1;
+	for (pm = a + ST_POINTER_STEP; pm < a + n * ST_POINTER_STEP;
+		 pm += ST_POINTER_STEP)
+	{
+		DO_CHECK_FOR_INTERRUPTS();
+		if (DO_COMPARE(pm - ST_POINTER_STEP, pm) < 0)
+		{
+			presorted = 0;
+			break;
+		}
+	}
+	if (presorted)
+	{
+		DO_REVERSE(a, n);
+		return;
+	}
 	pm = a + (n / 2) * ST_POINTER_STEP;
 	if (n > 7)
 	{
@@ -417,6 +461,7 @@ loop:
 #undef DO_CHECK_FOR_INTERRUPTS
 #undef DO_COMPARE
 #undef DO_MED3
+#undef DO_REVERSE
 #undef DO_SORT
 #undef DO_SWAP
 #undef DO_SWAPN

@@ -1,0 +1,78 @@
+╔══════════════════════════════════════════════════════════════════╗
+║     INCREMENTAL SORT OPTIMIZATION - A/B COMPARISON REPORT        ║
+╚══════════════════════════════════════════════════════════════════╝
+
+Date:         Wed Dec 10 12:19:04 CET 2025
+Scale Factor: 1
+Queries:      3 18
+Repeat:       3 runs per query
+
+┌──────────────────────────────────────────────────────────────────┐
+│                    EXECUTION TIME COMPARISON                      │
+└──────────────────────────────────────────────────────────────────┘
+
+Query    │ Original (ms)   │ Modified (ms)   │ Speedup    │ Improvement 
+─────────┼─────────────────┼─────────────────┼────────────┼─────────────
+Q3       │          939.98 │         1869.98 │        .50x │ 90.0% slower
+Q18      │         2804.91 │         2770.87 │       1.01x │ 0% faster
+
+┌──────────────────────────────────────────────────────────────────┐
+│                    MEMORY USAGE COMPARISON                        │
+└──────────────────────────────────────────────────────────────────┘
+
+Incremental Sort node memory (from EXPLAIN ANALYZE):
+
+  Original: N/A kB
+  Modified: N/A kB
+
+Full-sort Groups:
+  Original: N/A
+  Modified: N/A
+
+┌──────────────────────────────────────────────────────────────────┐
+│                  DETAILED EXPLAIN OUTPUT                          │
+└──────────────────────────────────────────────────────────────────┘
+
+=== ORIGINAL Incremental Sort nodes ===
+
+=== MODIFIED Incremental Sort nodes ===
+
+┌──────────────────────────────────────────────────────────────────┐
+│                         RAW SUMMARIES                             │
+└──────────────────────────────────────────────────────────────────┘
+
+=== ORIGINAL ===
+SUMMARY Q3 run=1 Planning=3.280 ms Execution=2049.988 ms Elapsed=2.077971000s
+SUMMARY Q3 run=2 Planning=0.864 ms Execution=399.508 ms Elapsed=.419945000s
+SUMMARY Q3 run=3 Planning=0.868 ms Execution=370.433 ms Elapsed=.396025000s
+SUMMARY Q18 run=1 Planning=1.197 ms Execution=3112.307 ms Elapsed=3.134427000s
+SUMMARY Q18 run=2 Planning=1.058 ms Execution=2632.118 ms Elapsed=2.656255000s
+SUMMARY Q18 run=3 Planning=1.127 ms Execution=2670.317 ms Elapsed=2.691257000s
+SUMMARY Q3 run=1 Planning=3.280 ms Execution=2049.988 ms Elapsed=2.077971000s
+SUMMARY Q3 run=2 Planning=0.864 ms Execution=399.508 ms Elapsed=.419945000s
+SUMMARY Q3 run=3 Planning=0.868 ms Execution=370.433 ms Elapsed=.396025000s
+SUMMARY Q18 run=1 Planning=1.197 ms Execution=3112.307 ms Elapsed=3.134427000s
+SUMMARY Q18 run=2 Planning=1.058 ms Execution=2632.118 ms Elapsed=2.656255000s
+SUMMARY Q18 run=3 Planning=1.127 ms Execution=2670.317 ms Elapsed=2.691257000s
+
+=== MODIFIED ===
+SUMMARY Q3 run=1 Planning=4.315 ms Execution=4058.736 ms Elapsed=4.120721000s
+SUMMARY Q3 run=2 Planning=1.614 ms Execution=1091.161 ms Elapsed=1.115850000s
+SUMMARY Q3 run=3 Planning=0.827 ms Execution=460.058 ms Elapsed=.480643000s
+SUMMARY Q18 run=1 Planning=1.290 ms Execution=2961.418 ms Elapsed=2.982775000s
+SUMMARY Q18 run=2 Planning=0.998 ms Execution=2661.594 ms Elapsed=2.684251000s
+SUMMARY Q18 run=3 Planning=0.964 ms Execution=2689.586 ms Elapsed=2.713269000s
+SUMMARY Q3 run=1 Planning=4.315 ms Execution=4058.736 ms Elapsed=4.120721000s
+SUMMARY Q3 run=2 Planning=1.614 ms Execution=1091.161 ms Elapsed=1.115850000s
+SUMMARY Q3 run=3 Planning=0.827 ms Execution=460.058 ms Elapsed=.480643000s
+SUMMARY Q18 run=1 Planning=1.290 ms Execution=2961.418 ms Elapsed=2.982775000s
+SUMMARY Q18 run=2 Planning=0.998 ms Execution=2661.594 ms Elapsed=2.684251000s
+SUMMARY Q18 run=3 Planning=0.964 ms Execution=2689.586 ms Elapsed=2.713269000s
+
+┌──────────────────────────────────────────────────────────────────┐
+│                           FILES                                   │
+└──────────────────────────────────────────────────────────────────┘
+
+Original results: /Users/haraldng/code/postgres/incsort_comparison/original_20251210_121634.txt
+Modified results: /Users/haraldng/code/postgres/incsort_comparison/modified_20251210_121634.txt
+This report:      /Users/haraldng/code/postgres/incsort_comparison/comparison_report_20251210_121634.txt
