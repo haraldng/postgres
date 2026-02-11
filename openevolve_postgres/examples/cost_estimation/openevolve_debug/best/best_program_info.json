@@ -1,0 +1,26 @@
+{
+  "id": "24e467ca-dfb0-4daa-b132-111d7e123927",
+  "generation": 0,
+  "iteration": 0,
+  "timestamp": 1767021909.846903,
+  "parent_id": null,
+  "metrics": {
+    "stage1_passed": 1.0,
+    "combined_score": -0.4402914047241211,
+    "success": 1.0,
+    "build_time": 21.961782932281494,
+    "total_time": 23.234365463256836,
+    "query_1_time": 0.28132104873657227,
+    "query_3_time": 0.05083799362182617,
+    "query_5_time": 0.028443336486816406,
+    "query_6_time": 0.0255739688873291,
+    "query_7_time": 0.05411505699157715,
+    "query_time_sum": 0.4402914047241211,
+    "score": -0.4402914047241211,
+    "eval_time": 28.62895894050598,
+    "is_baseline": 1.0,
+    "stage2_passed": 0.0
+  },
+  "language": "c",
+  "saved_at": 1767022012.722723
+}

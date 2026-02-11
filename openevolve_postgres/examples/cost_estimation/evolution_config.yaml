@@ -1,0 +1,77 @@
+# OpenEvolve Configuration for Cost Estimation Evolution
+#
+# This example evolves PostgreSQL cost estimation functions to
+# improve TPC-H query performance.
+
+max_iterations: 50
+checkpoint_interval: 10
+log_level: INFO
+random_seed: 42
+
+# Evolution settings
+diff_based_evolution: true
+language: c
+file_suffix: .c
+max_code_length: 30000
+
+# =============================================================================
+# LLM Configuration
+# =============================================================================
+llm:
+  api_base: "https://generativelanguage.googleapis.com/v1beta/openai/"
+  models:
+    - name: "gemini-2.0-flash"
+      weight: 1.0
+  temperature: 0.7
+  max_tokens: 4096
+  timeout: 120
+
+# =============================================================================
+# Prompt Configuration
+# =============================================================================
+prompt:
+  system_message: |
+    You are an expert PostgreSQL optimizer engineer. Your task is to optimize
+    cost estimation functions to improve TPC-H benchmark performance.
+
+    ## Target Functions
+    - cost_tuplesort: Estimates CPU and I/O cost for sorting
+    - cost_seqscan: Estimates sequential scan costs
+
+    ## Key Optimization Opportunities
+    1. **Modern Storage**: SSDs have near-equal seq/random read speeds
+    2. **CPU Caches**: Large L3 caches change memory access patterns  
+    3. **Early Exits**: Skip calculations when result is obvious
+    4. **Better Constants**: Tune magic numbers for modern hardware
+
+    ## Rules
+    - Keep function signatures unchanged
+    - Mark changes with /* EVOLVED: explanation */
+    - Use SEARCH/REPLACE format with exact whitespace match
+
+  num_top_programs: 2
+  num_diverse_programs: 1
+  include_artifacts: true
+
+# =============================================================================
+# Database Configuration
+# =============================================================================
+database:
+  population_size: 30
+  num_islands: 2
+  feature_dimensions: ["complexity", "diversity"]
+  feature_bins: 5
+  migration_interval: 15
+
+# =============================================================================
+# Evaluator Configuration
+# =============================================================================
+evaluator:
+  timeout: 600
+  cascade_evaluation: true
+  cascade_thresholds: [0.2, 0.5]
+  parallel_evaluations: 1
+
+early_stopping_patience: 20
+convergence_threshold: 0.01
+

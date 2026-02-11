@@ -44,3 +44,4 @@ lib*.pc
 /tmp_install/
 /portlock/
 /tpch_results
+/openevolve_postgres/examples/cost_estimation/openevolve_test_output/checkpoints

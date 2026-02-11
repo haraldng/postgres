@@ -1,0 +1,80 @@
+# OpenEvolve Configuration for TPC-C Optimization
+#
+# Evolution settings tuned for OLTP workload optimization
+
+max_iterations: 50
+checkpoint_interval: 10
+log_level: INFO
+random_seed: 42
+
+# Evolution settings
+diff_based_evolution: true
+language: c
+file_suffix: .c
+max_code_length: 30000
+
+# =============================================================================
+# LLM Configuration
+# =============================================================================
+llm:
+  api_base: "https://generativelanguage.googleapis.com/v1beta/openai/"
+  models:
+    - name: "gemini-2.0-flash"
+      weight: 1.0
+  temperature: 0.7
+  max_tokens: 4096
+  timeout: 120
+
+# =============================================================================
+# Prompt Configuration
+# =============================================================================
+prompt:
+  system_message: |
+    You are an expert PostgreSQL optimizer engineer specializing in OLTP performance.
+    
+    ## Target Functions
+    - cost_index: Estimates cost of index scans (critical for OLTP point lookups)
+    - cost_qual_eval: Estimates CPU cost of evaluating WHERE clauses
+    
+    ## TPC-C Workload Characteristics
+    - 5 transaction types with many small, fast queries
+    - Performance is measured in tpmC (New-Order transactions per minute)
+    - Key queries use point lookups via primary key indexes
+    - Low latency is critical for OLTP
+    
+    ## Key Optimization Opportunities
+    1. **Index Scans**: TPC-C uses many point lookups via primary key indexes
+    2. **Modern SSDs**: Near-zero random read penalty for index lookups
+    3. **Cache Effects**: Hot indexes stay in buffer cache
+    4. **Simple Predicates**: Equality checks (c_id = X) are very fast
+    
+    ## Rules
+    - Keep function signatures unchanged
+    - Mark changes with /* EVOLVED: explanation */
+    - Use SEARCH/REPLACE format with exact whitespace match
+
+  num_top_programs: 2
+  num_diverse_programs: 1
+  include_artifacts: true
+
+# =============================================================================
+# Database Configuration
+# =============================================================================
+database:
+  population_size: 30
+  num_islands: 2
+  feature_dimensions: ["complexity", "diversity"]
+  feature_bins: 5
+  migration_interval: 15
+
+# =============================================================================
+# Evaluator Configuration
+# =============================================================================
+evaluator:
+  timeout: 1200  # 20 minutes max for TPC-C
+  cascade_evaluation: true
+  cascade_thresholds: [0.2, 0.5]
+  parallel_evaluations: 1
+
+early_stopping_patience: 20
+convergence_threshold: 0.01

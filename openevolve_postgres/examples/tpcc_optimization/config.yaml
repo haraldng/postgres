@@ -1,0 +1,62 @@
+# Example: Evolving PostgreSQL for TPC-C Workload (Simplified Functions)
+#
+# TPC-C is an OLTP benchmark with lots of small transactions:
+# - New-Order (45%): Insert order with multiple order lines
+# - Payment (43%): Update customer/warehouse balance
+# - Order-Status (4%): Read last order for a customer
+# - Delivery (4%): Batch update orders with carrier
+# - Stock-Level (4%): Count low-stock items
+#
+# For safer evolution, we target simpler functions that still impact OLTP:
+# - Row estimation (affects plan selection for all queries)
+# - Sequential scan costs (baseline comparison for index scans)
+
+# PostgreSQL source path options (in order of precedence):
+# 1. POSTGRES_SOURCE_DIR environment variable
+# 2. base_path below (relative to this config file)
+# 3. Auto-detect from parent directories
+#
+# Uncomment and modify if needed:
+# base_path: "/path/to/postgres"
+
+# ============================================================================
+# Target Functions (will be evolved)
+# ============================================================================
+targets:
+  # Simple function (~15 lines) - affects ALL row estimations
+  - id: "clamp_row_est"
+    file: "src/backend/optimizer/path/costsize.c"
+    function_name: "clamp_row_est"
+    description: "Clamps row count estimates to sane values"
+    optimization_hints:
+      - "TPC-C often has small result sets (1-10 rows)"
+      - "Point lookups should estimate exactly 1 row"
+      - "Could add special handling for very small estimates"
+      - "Rounding behavior affects plan selection"
+
+  # Moderate function (~65 lines) - self-contained, important baseline
+  - id: "cost_seqscan"
+    file: "src/backend/optimizer/path/costsize.c"
+    function_name: "cost_seqscan"
+    description: "Estimates cost of sequential table scans"
+    optimization_hints:
+      - "TPC-C rarely uses seq scans (prefers indexes)"
+      - "Making seq scan slightly more expensive favors index scans"
+      - "Modern SSDs change the I/O cost model"
+      - "Account for OS prefetching on sequential reads"
+
+# ============================================================================
+# Context (read-only, shown to LLM for reference)
+# ============================================================================
+context:
+  - id: "cost_constants"
+    file: "src/backend/optimizer/path/costsize.c"
+    start_line: 130
+    end_line: 166
+    description: "Global cost constants (seq_page_cost, cpu_tuple_cost, etc.)"
+
+  - id: "maximum_rowcount"
+    file: "src/backend/optimizer/path/costsize.c"
+    start_line: 120
+    end_line: 128
+    description: "Maximum row count constant"
