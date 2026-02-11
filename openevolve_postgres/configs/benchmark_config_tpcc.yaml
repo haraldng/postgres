@@ -1,0 +1,52 @@
+# OpenEvolve PostgreSQL - TPC-C Benchmark Configuration
+#
+# Use this configuration for transaction processing (OLTP) workloads.
+
+# Build settings
+build:
+  system: make
+  parallel_jobs: 8
+  build_type: release
+  make:
+    configure_args:
+      - "--without-readline"
+      - "--without-zlib"
+
+# Database settings - optimized for OLTP
+database:
+  port: 5433
+  # snapshot_path: /tmp/pg_evolution_workspace/tpcc_snapshot
+  postgresql_conf:
+    shared_buffers: 256MB
+    work_mem: 4MB  # Smaller for OLTP
+    effective_cache_size: 512MB
+    max_parallel_workers_per_gather: 0  # Disable parallel for OLTP
+    random_page_cost: 1.1
+    checkpoint_completion_target: 0.9
+    wal_buffers: 16MB
+    max_wal_size: 1GB
+
+# Benchmark configuration
+benchmark:
+  type: tpcc
+  
+  tpcc:
+    warehouses: 1
+    duration: 30  # seconds
+    terminals: 4
+    use_pgbench: true  # Use pgbench (simpler) or false for full TPC-C
+    data_dir: /tmp/pg_evolution_workspace/tpcc_data
+    scripts_dir: /tmp/pg_evolution_workspace/tpcc_scripts
+    snapshot_path: /tmp/pg_evolution_workspace/tpcc_snapshot
+
+# Metrics configuration
+metrics:
+  primary: tpm_c  # Transactions per minute
+  fitness_mode: maximize  # Higher tpmC is better
+
+# Execution settings
+execution:
+  workspace: /tmp/pg_evolution_workspace
+  cleanup_after_eval: false
+  timeout: 300
+

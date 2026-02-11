@@ -1,0 +1,56 @@
+# OpenEvolve PostgreSQL - Benchmark Configuration
+#
+# This file configures how PostgreSQL is built and benchmarked
+# during evolution.
+
+# Build settings
+build:
+  system: make  # or "meson"
+  parallel_jobs: 8
+  build_type: release
+  make:
+    configure_args:
+      - "--without-readline"
+      - "--without-zlib"
+      - "--without-icu"
+
+# Database settings
+database:
+  port: 5433  # Use non-standard port to avoid conflicts
+  # snapshot_path: /tmp/pg_evolution_workspace/snapshot  # Pre-loaded database snapshot
+  postgresql_conf:
+    shared_buffers: 256MB
+    work_mem: 64MB
+    effective_cache_size: 512MB
+    max_parallel_workers_per_gather: 2
+    random_page_cost: 1.1  # SSD-optimized
+
+# Benchmark configuration
+benchmark:
+  type: tpch  # or "tpcc"
+  
+  tpch:
+    scale_factor: 0.1
+    # Default subset for faster iteration; all 22 queries available in queries_dir
+    queries: [1, 3, 5, 6, 10, 12]
+    queries_dir: /tmp/pg_evolution_workspace/tpch_queries
+    runs_per_query: 1
+    query_timeout: 300
+
+  tpcc:
+    warehouses: 1
+    duration: 30  # seconds
+    terminals: 4
+    use_pgbench: true  # Use pgbench for simpler TPC-B-like workload
+
+# Metrics configuration
+metrics:
+  primary: query_time_sum  # or "tpm_c" for TPC-C
+  fitness_mode: minimize   # minimize query time, or "maximize" for tpmC
+
+# Execution settings
+execution:
+  workspace: /tmp/pg_evolution_workspace
+  cleanup_after_eval: false
+  timeout: 600  # Overall evaluation timeout in seconds
+

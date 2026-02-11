@@ -1,3 +1,6 @@
 [submodule "openevolve"]
 	path = openevolve
 	url = https://github.com/algorithmicsuperintelligence/openevolve
+[submodule "openevolve_postgres/openevolve"]
+	path = openevolve_postgres/openevolve
+	url = https://github.com/codelion/openevolve.git

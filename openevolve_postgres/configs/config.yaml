@@ -1,0 +1,48 @@
+# OpenEvolve PostgreSQL - Function Evolution Configuration
+#
+# This file defines which PostgreSQL functions to evolve and what context
+# to provide to the LLM.
+#
+# The base_path can be:
+# 1. An absolute path to PostgreSQL source
+# 2. A relative path from this config file
+# 3. Omitted (uses POSTGRES_SOURCE_DIR environment variable)
+
+# Uncomment and set to your PostgreSQL source directory, or set POSTGRES_SOURCE_DIR env var
+# base_path: /path/to/postgres
+
+# Target functions to evolve
+# These functions will be extracted and presented to the LLM for optimization
+targets:
+  - id: cost_seqscan
+    file: src/backend/optimizer/path/costsize.c
+    function_name: cost_seqscan
+    description: "Estimates the cost of a sequential scan"
+    optimization_hints:
+      - "Consider I/O patterns and caching effects"
+      - "Account for parallel scan benefits"
+      - "Modern SSDs have different characteristics than HDDs"
+
+  - id: clamp_row_est
+    file: src/backend/optimizer/path/costsize.c
+    function_name: clamp_row_est
+    description: "Clamps row estimates to valid range"
+    optimization_hints:
+      - "Consider if clamping range is appropriate for modern hardware"
+      - "Think about edge cases with very large or very small estimates"
+
+# Context snippets (read-only, for LLM reference)
+# These provide helpful context but are not modified
+context:
+  - id: cost_constants
+    file: src/backend/optimizer/path/costsize.c
+    description: "Cost model constants and their meanings"
+    start_line: 1
+    end_line: 150
+
+  - id: maximum_rowcount
+    file: src/include/nodes/pathnodes.h
+    description: "Maximum row count constant for clamping"
+    start_line: 1
+    end_line: 50
+
